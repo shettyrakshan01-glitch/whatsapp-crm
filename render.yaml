@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: pulsedesk-crm-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "30"
+      - key: TWA_PACKAGE_NAME
+        value: com.onrender.pulsedesk_crm_app.twa
+      - key: TWA_SHA256_FINGERPRINT
+        value: "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"

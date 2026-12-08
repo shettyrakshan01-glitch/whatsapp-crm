@@ -1,0 +1,31 @@
+# Python / FastAPI
+backend/venv/
+backend/.venv/
+**/__pycache__/
+**/*.py[cod]
+*.db
+*.db-wal
+*.db-shm
+backend/storage/
+**/storage/
+**/test_storage/
+.pytest_cache/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+npm-debug.log*
+
+# Android local build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Secrets & OS files
+.env
+.env.local
+.env.production
+.DS_Store
+Thumbs.db
