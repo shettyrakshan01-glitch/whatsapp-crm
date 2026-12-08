@@ -155,26 +155,26 @@ export default function DashboardPage() {
         {/* ADMIN DASHBOARD */}
         {isAdminOrMgr && adminData && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
               {[
-                { label: "Total Calls", value: adminData.cards.total_calls, sub: `Range: ${range}`, icon: PhoneCall, cls: "bg-blue-50 text-[#2563EB]" },
-                { label: "Connected Rate", value: `${adminData.cards.connected_rate}%`, sub: "Answered / Total", icon: TrendingUp, cls: "bg-emerald-50 text-emerald-600" },
-                { label: "Total Leads", value: adminData.cards.total_leads, sub: `${adminData.cards.unassigned_leads ?? 0} unassigned • ${Math.max(0, (adminData.cards.total_leads || 0) - (adminData.cards.unassigned_leads || 0))} assigned`, icon: Users, cls: "bg-blue-50 text-[#2563EB]" },
-                { label: "Converted Leads", value: adminData.cards.converted_leads, sub: "Paid / Closed", icon: CheckCircle2, cls: "bg-emerald-50 text-emerald-600" },
+                { label: "Total Calls", value: adminData.cards.total_calls, sub: `Range: ${range}`, icon: PhoneCall, cls: "bg-blue-50 dark:bg-blue-500/15 text-[#2563EB] dark:text-blue-400", accent: "border-t-[#2563EB]" },
+                { label: "Connected Rate", value: `${adminData.cards.connected_rate}%`, sub: "Answered / Total", icon: TrendingUp, cls: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400", accent: "border-t-emerald-500" },
+                { label: "Total Leads", value: adminData.cards.total_leads, sub: `${adminData.cards.unassigned_leads ?? 0} unassigned • ${Math.max(0, (adminData.cards.total_leads || 0) - (adminData.cards.unassigned_leads || 0))} assigned`, icon: Users, cls: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400", accent: "border-t-indigo-500" },
+                { label: "Converted Leads", value: adminData.cards.converted_leads, sub: "Paid / Closed", icon: CheckCircle2, cls: "bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-400", accent: "border-t-teal-500" },
               ].map((c) => {
                 const Icon = c.icon;
                 return (
                   <div
                     key={c.label}
-                    className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between"
+                    className={`bg-white dark:bg-[#131C31] rounded-2xl p-3.5 sm:p-5 border border-slate-200 dark:border-slate-800 border-t-4 ${c.accent} shadow-sm flex items-start justify-between gap-2`}
                   >
-                    <div>
-                      <div className="text-xs font-medium text-slate-500">{c.label}</div>
-                      <div className="text-3xl font-bold mt-2">{c.value}</div>
-                      <div className="text-xs text-slate-400 mt-1">{c.sub}</div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">{c.label}</div>
+                      <div className="text-2xl sm:text-3xl font-bold mt-1.5 text-slate-900 dark:text-white">{c.value}</div>
+                      <div className="text-[11px] text-slate-400 mt-1 truncate">{c.sub}</div>
                     </div>
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${c.cls}`}>
-                      <Icon className="w-5 h-5" />
+                    <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${c.cls}`}>
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                   </div>
                 );

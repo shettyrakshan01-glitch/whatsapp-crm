@@ -158,7 +158,7 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-[#0B1120]">
+    <div className="min-h-screen flex bg-[#E9EFF6] dark:bg-[#0B1120]">
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -249,37 +249,39 @@ export function AppShell({
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="h-14 sm:h-16 bg-white dark:bg-[#11192C] border-b border-slate-200 dark:border-slate-800/80 px-3 sm:px-6 flex items-center justify-between shrink-0 gap-2">
+        {/* Top Header (Deep Navy native bar on mobile, crisp light/dark on desktop) */}
+        <header className="h-14 sm:h-16 bg-[#0F172A] text-white border-b border-slate-800 lg:bg-white lg:text-slate-900 lg:border-slate-200 lg:dark:bg-[#11192C] lg:dark:text-slate-100 lg:dark:border-slate-800/80 px-3 sm:px-6 flex items-center justify-between shrink-0 gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+              className="lg:hidden p-2 rounded-xl hover:bg-slate-800 text-slate-200 shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-100 truncate">
+            <h1 className="text-sm font-bold text-white lg:text-slate-800 lg:dark:text-slate-100 truncate">
               {user.company_name || "Platform Console"}
             </h1>
-            <span className="hidden xs:inline-flex text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-500/25 font-medium whitespace-nowrap">
+            <span className="hidden sm:inline-flex text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30 lg:bg-blue-50 lg:dark:bg-blue-500/15 lg:text-blue-700 lg:dark:text-blue-300 lg:border-blue-200/60 lg:dark:border-blue-500/25 font-medium whitespace-nowrap">
               Mode: {user.calling_mode}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <Link
               href="/dialer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-700 bg-slate-800 text-slate-100 lg:border-slate-200 lg:dark:border-slate-700/80 lg:bg-slate-50 lg:dark:bg-slate-800/70 lg:hover:bg-slate-100 lg:dark:hover:bg-slate-800 lg:text-slate-700 lg:dark:text-slate-200 text-xs font-semibold transition"
             >
-              <PhoneCall className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" /> Dialer
+              <PhoneCall className="w-3.5 h-3.5 text-blue-400 lg:text-[#2563EB] lg:dark:text-blue-400" /> Dialer
             </Link>
             {user.can_bulk_upload && (
               <button
                 onClick={() => setUploadOpen(true)}
-                className="px-4 py-1.5 rounded-full bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition"
+                title="Upload Excel"
+                className="p-2 sm:px-4 sm:py-1.5 rounded-xl sm:rounded-full bg-[#2563EB] hover:bg-blue-600 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition whitespace-nowrap"
               >
-                <FileUp className="w-3.5 h-3.5" /> Upload Excel
+                <FileUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                <span className="hidden sm:inline">Upload Excel</span>
               </button>
             )}
 
@@ -299,7 +301,7 @@ export function AppShell({
                   setNotifOpen(!notifOpen);
                   if (!notifOpen) loadNotifications();
                 }}
-                className="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                className="relative p-2 rounded-xl hover:bg-slate-800 text-slate-200 lg:hover:bg-slate-100 lg:dark:hover:bg-slate-800 lg:text-slate-600 lg:dark:text-slate-300"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifs > 0 && (
@@ -349,21 +351,21 @@ export function AppShell({
             <button
               onClick={toggleDarkMode}
               title="Toggle Light / Dark Mode"
-              className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+              className="p-2 rounded-xl hover:bg-slate-800 text-slate-200 lg:hover:bg-slate-100 lg:dark:hover:bg-slate-800 lg:text-slate-600 lg:dark:text-slate-300"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             {/* User Chip */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-700 lg:border-slate-200 lg:dark:border-slate-800">
               <div className="text-right hidden sm:block">
                 <div className="text-xs font-semibold leading-tight">{user.full_name}</div>
-                <div className="text-[10px] font-bold text-blue-600">{user.role}</div>
+                <div className="text-[10px] font-bold text-blue-400 lg:text-blue-600">{user.role}</div>
               </div>
               <button
                 onClick={logout}
                 title="Logout"
-                className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/50 text-slate-500 hover:text-red-600"
+                className="p-2 rounded-xl hover:bg-red-500/20 text-slate-200 hover:text-red-300 lg:hover:bg-red-50 lg:dark:hover:bg-red-950/50 lg:text-slate-500 lg:hover:text-red-600"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -371,7 +373,35 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto p-3 sm:p-6">{children}</main>
+        <main className="flex-1 overflow-auto p-3 pb-20 sm:p-6 lg:pb-6">{children}</main>
+
+        {/* Native Mobile Bottom Navigation Bar */}
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F172A] dark:bg-[#090F1E] border-t border-slate-800 px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-2xl">
+          {[
+            { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+            { label: "Leads", href: "/leads", icon: Users },
+            { label: "Dialer", href: "/dialer", icon: PhoneCall },
+            { label: "Inbox", href: "/inbox", icon: MessageSquare },
+            { label: "Tasks", href: "/followups", icon: CalendarClock },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = pathname === tab.href;
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition ${
+                  active
+                    ? "bg-[#2563EB] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span>{tab.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <BulkUploadModal

@@ -199,7 +199,7 @@ export default function SharedWhatsAppInboxPage() {
         </div>
       )}
 
-      <div className="flex flex-col h-[calc(100vh-7.5rem)] gap-4">
+      <div className="flex flex-col h-[calc(100vh-10.5rem)] lg:h-[calc(100vh-7.5rem)] gap-3 sm:gap-4">
         {/* Minimal Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold tracking-tight">WhatsApp Inbox</h2>
@@ -326,23 +326,23 @@ export default function SharedWhatsAppInboxPage() {
               </div>
             ) : (
               <>
-                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="px-3.5 sm:px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <button
                       onClick={() => setMobileChatOpen(false)}
-                      className="lg:hidden p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shrink-0"
+                      className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shrink-0"
                       aria-label="Back to chats"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="font-bold text-sm truncate">{lead.name}</div>
-                      <div className="text-xs text-slate-400">{lead.phone}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{lead.phone}</div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
                         windowOpen
                           ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-500/25"
                           : "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-500/25"
@@ -351,30 +351,32 @@ export default function SharedWhatsAppInboxPage() {
                       <Clock className="w-3 h-3" />
                       {windowOpen ? formatRemaining(chat.window_remaining_sec) : "24h Closed"}
                     </span>
-                    <button
-                      onClick={() => startCall({ leadId: lead.id })}
-                      title="Call Lead"
-                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
-                    >
-                      <PhoneCall className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setTplModalOpen(true)}
-                      className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold"
-                    >
-                      + Template
-                    </button>
-                    <button
-                      onClick={() => setInfoOpen((v) => !v)}
-                      title="Contact Info & Actions"
-                      className={`p-2 rounded-xl border transition ${
-                        infoOpen
-                          ? "bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/30 text-[#2563EB] dark:text-blue-300"
-                          : "border-slate-200 dark:border-slate-700/80 text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      <Info className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => startCall({ leadId: lead.id })}
+                        title="Call Lead"
+                        className="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                      >
+                        <PhoneCall className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setTplModalOpen(true)}
+                        className="px-3 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold whitespace-nowrap"
+                      >
+                        + Template
+                      </button>
+                      <button
+                        onClick={() => setInfoOpen((v) => !v)}
+                        title="Contact Info & Actions"
+                        className={`p-2 rounded-xl border transition ${
+                          infoOpen
+                            ? "bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/30 text-[#2563EB] dark:text-blue-300"
+                            : "border-slate-200 dark:border-slate-700/80 text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        }`}
+                      >
+                        <Info className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 

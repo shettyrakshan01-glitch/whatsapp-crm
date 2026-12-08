@@ -301,7 +301,7 @@ export default function LeadsWorkspacePage() {
         </div>
       )}
 
-      <div className="flex flex-col h-[calc(100vh-7.5rem)] gap-4">
+      <div className="flex flex-col h-[calc(100vh-10.5rem)] lg:h-[calc(100vh-7.5rem)] gap-3 sm:gap-4">
         {/* Minimal Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
