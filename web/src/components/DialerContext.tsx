@@ -80,6 +80,39 @@ interface DialerContextValue {
 }
 
 const DialerContext = createContext<DialerContextValue | null>(null);
+const ACTIVE_SIM_CALL_KEY = "pd_active_sim_call";
+
+interface StoredSimCall {
+  call_id: string;
+  lead_id: string | null;
+  lead_name: string;
+  phone: string;
+  calling_mode: string;
+  started_at: number;
+}
+
+function readStoredSimCall(): StoredSimCall | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(ACTIVE_SIM_CALL_KEY);
+    return raw ? (JSON.parse(raw) as StoredSimCall) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredSimCall(call: StoredSimCall | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (call) {
+      localStorage.setItem(ACTIVE_SIM_CALL_KEY, JSON.stringify(call));
+    } else {
+      localStorage.removeItem(ACTIVE_SIM_CALL_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function DialerProvider({ children }: { children: React.ReactNode }) {
   const { user, refreshCounts } = useAuth();
@@ -198,45 +231,92 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
     link.remove();
   }, []);
 
-  // Auto-stop SIM call timer when returning from native Phone Dialer (visibilitychange / focus)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const markBackgrounded = () => {
-      if (simDialActiveRef.current && activeCallRef.current) {
-        simBackgroundedAtRef.current = Date.now();
-      }
-    };
-
-    const handleReturnFromDialer = async () => {
-      const current = activeCallRef.current;
-      if (!simDialActiveRef.current || !current || simEndingRef.current) return;
-      const now = Date.now();
-      const startedAt = callStartedAtRef.current || now;
-      const sinceStartMs = now - startedAt;
-      const wasBackgrounded = simBackgroundedAtRef.current !== null;
-      if (!wasBackgrounded || sinceStartMs < 1200) return;
-
+  const finalizeReturnedSimCall = useCallback(
+    async (simCall: StoredSimCall) => {
+      if (simEndingRef.current) return;
       simEndingRef.current = true;
       simDialActiveRef.current = false;
       simBackgroundedAtRef.current = null;
-      const finalDur = Math.max(1, Math.floor(sinceStartMs / 1000));
+      saveStoredSimCall(null);
 
+      const finalDur = Math.max(1, Math.floor((Date.now() - simCall.started_at) / 1000));
       setActiveCall(null);
       setSimAutoEnded(true);
+
+      // Show Disposition modal immediately while syncing hangup with backend
+      setPendingDisposition({
+        call_id: simCall.call_id,
+        lead_id: simCall.lead_id,
+        lead_name: simCall.lead_name,
+        phone: simCall.phone,
+        status: "COMPLETED",
+        calling_mode: "SIM",
+        duration_sec: finalDur,
+      });
+
       try {
-        await apiFetch(`/telephony/calls/${current.call_id}/hangup?duration_sec=${finalDur}`, {
+        await apiFetch(`/telephony/calls/${simCall.call_id}/hangup?duration_sec=${finalDur}`, {
           method: "POST",
         });
       } catch {
-        // ignore transient network delay on mobile resume; retry once after 600ms
-        await new Promise((r) => setTimeout(r, 600));
-        await apiFetch(`/telephony/calls/${current.call_id}/hangup?duration_sec=${finalDur}`, {
+        // Retry once if cellular data is still reconnecting after call end
+        await new Promise((r) => setTimeout(r, 800));
+        await apiFetch(`/telephony/calls/${simCall.call_id}/hangup?duration_sec=${finalDur}`, {
           method: "POST",
         }).catch(() => {});
       }
       await refreshPending();
       simEndingRef.current = false;
+    },
+    [refreshPending]
+  );
+
+  // Recover active SIM call if Android killed/reloaded the app while on the native Phone Dialer
+  useEffect(() => {
+    if (!user) return;
+    const stored = readStoredSimCall();
+    if (stored && Date.now() - stored.started_at >= 1200) {
+      finalizeReturnedSimCall(stored);
+    }
+  }, [user, finalizeReturnedSimCall]);
+
+  // Auto-stop SIM call timer when returning from native Phone Dialer (visibilitychange / focus)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const markBackgrounded = () => {
+      if (simDialActiveRef.current && (activeCallRef.current || readStoredSimCall())) {
+        simBackgroundedAtRef.current = Date.now();
+      }
+    };
+
+    const handleReturnFromDialer = async () => {
+      const stored = readStoredSimCall();
+      const current = activeCallRef.current;
+      if (simEndingRef.current) return;
+
+      if (stored && Date.now() - stored.started_at >= 1200) {
+        const wasBackgrounded = simBackgroundedAtRef.current !== null || !current;
+        if (wasBackgrounded) {
+          await finalizeReturnedSimCall(stored);
+          return;
+        }
+      }
+
+      if (!simDialActiveRef.current || !current) return;
+      const now = Date.now();
+      const startedAt = callStartedAtRef.current || now;
+      const sinceStartMs = now - startedAt;
+      if (simBackgroundedAtRef.current === null || sinceStartMs < 1200) return;
+
+      await finalizeReturnedSimCall({
+        call_id: current.call_id,
+        lead_id: current.lead_id,
+        lead_name: current.lead_name,
+        phone: current.phone,
+        calling_mode: current.calling_mode,
+        started_at: startedAt,
+      });
     };
 
     const onVisibilityChange = () => {
@@ -258,7 +338,7 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("focus", handleReturnFromDialer);
       window.removeEventListener("pageshow", handleReturnFromDialer);
     };
-  }, [refreshPending]);
+  }, [finalizeReturnedSimCall]);
 
   const startCall = async (opts: {
     leadId?: string;
@@ -281,12 +361,22 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
           calling_mode: useSim ? "SIM" : "VIRTUAL",
         }),
       });
-      callStartedAtRef.current = Date.now();
+      const startedAt = Date.now();
+      callStartedAtRef.current = startedAt;
       setActiveCall(res);
       if (useSim) {
+        saveStoredSimCall({
+          call_id: res.call_id,
+          lead_id: res.lead_id,
+          lead_name: res.lead_name,
+          phone: res.phone,
+          calling_mode: "SIM",
+          started_at: startedAt,
+        });
         launchNativeSimDialer(res.dial_phone || res.phone);
       } else {
         simDialActiveRef.current = false;
+        saveStoredSimCall(null);
       }
     } catch (err: any) {
       await refreshPending();
@@ -302,6 +392,7 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
       : Math.max(1, elapsedSec);
     simDialActiveRef.current = false;
     simBackgroundedAtRef.current = null;
+    saveStoredSimCall(null);
     setActiveCall(null);
     await apiFetch(`/telephony/calls/${callId}/hangup?duration_sec=${wallDur}`, {
       method: "POST",
@@ -397,13 +488,23 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
         toggleHold: () => setOnHold((h) => !h),
         startCall,
         adoptActiveCall: (call: ActiveCallState, opts?: { launchSimDialer?: boolean }) => {
-          callStartedAtRef.current = Date.now();
+          const startedAt = Date.now();
+          callStartedAtRef.current = startedAt;
           setSimAutoEnded(false);
           setActiveCall(call);
           if (opts?.launchSimDialer) {
+            saveStoredSimCall({
+              call_id: call.call_id,
+              lead_id: call.lead_id,
+              lead_name: call.lead_name,
+              phone: call.phone,
+              calling_mode: "SIM",
+              started_at: startedAt,
+            });
             launchNativeSimDialer(call.dial_phone || call.phone);
           } else {
             simDialActiveRef.current = false;
+            saveStoredSimCall(null);
           }
         },
         endCall,
