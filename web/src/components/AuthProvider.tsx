@@ -57,6 +57,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    const onAuthExpired = () => {
+      setUser(null);
+    };
+    window.addEventListener("pulsedesk:auth-expired", onAuthExpired);
+    return () => {
+      window.removeEventListener("pulsedesk:auth-expired", onAuthExpired);
+    };
   }, []);
 
   const toggleDarkMode = () => {

@@ -60,11 +60,25 @@ export async function apiFetch<T = any>(
           setStoredTokens(data.access_token, data.refresh_token);
           headers.set("Authorization", `Bearer ${data.access_token}`);
           res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+          if (res.status === 401) {
+            clearStoredTokens();
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("pulsedesk:auth-expired"));
+            }
+          }
         } else if (rRes.status === 401 || rRes.status === 403) {
           clearStoredTokens();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("pulsedesk:auth-expired"));
+          }
         }
       } catch {
         // Do not wipe tokens on transient mobile network drop during SIM dialer return
+      }
+    } else if (!path.startsWith("/auth/")) {
+      clearStoredTokens();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("pulsedesk:auth-expired"));
       }
     }
   }

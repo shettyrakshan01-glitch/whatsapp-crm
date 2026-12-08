@@ -190,7 +190,12 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
     simDialActiveRef.current = true;
     simBackgroundedAtRef.current = null;
     simEndingRef.current = false;
-    window.location.href = `tel:${cleanPhone}`;
+    const link = document.createElement("a");
+    link.href = `tel:${cleanPhone}`;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }, []);
 
   // Auto-stop SIM call timer when returning from native Phone Dialer (visibilitychange / focus)
@@ -412,9 +417,9 @@ export function DialerProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Floating Active Call / Alert Overlay (no idle overlap on UI) */}
+      {/* Floating Active Call / Alert Overlay (positioned above mobile bottom nav bar) */}
       {user && (activeCall || incomingPopup || dialerError || pendingDisposition) && (
-        <div className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-3">
+        <div className="fixed bottom-20 right-3 left-3 sm:left-auto lg:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-3">
           {dialerError && (
             <div className="px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-lg flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
